@@ -601,16 +601,17 @@
 
             <!-- Form -->
             <form id="contact-form" class="contact-form-panel">
+                <input type="text" id="form-honey" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
                 <div class="form-group">
-                    <input type="text" id="form-name" class="form-input" placeholder=" " required>
+                    <input type="text" id="form-name" name="name" class="form-input" placeholder=" " required>
                     <label for="form-name" class="form-label">Seu Nome</label>
                 </div>
                 <div class="form-group">
-                    <input type="email" id="form-email" class="form-input" placeholder=" " required>
+                    <input type="email" id="form-email" name="email" class="form-input" placeholder=" " required>
                     <label for="form-email" class="form-label">Seu E-mail</label>
                 </div>
                 <div class="form-group">
-                    <select id="form-service" class="form-input" required style="padding-right: 30px;">
+                    <select id="form-service" name="service" class="form-input" required style="padding-right: 30px;">
                         <option value="" disabled selected hidden>Qual o serviço desejado?</option>
                         <option value="Criação de Site Institucional">Criação de Site Institucional</option>
                         <option value="Landing Page de Alta Conversão">Landing Page para Vendas / Serviços</option>
@@ -619,11 +620,12 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <textarea id="form-message" class="form-input" placeholder=" " required></textarea>
+                    <textarea id="form-message" name="message" class="form-input" placeholder=" " required></textarea>
                     <label for="form-message" class="form-label">Conte um pouco sobre o que precisa</label>
                 </div>
-                <button type="submit" class="btn btn-primary" style="align-self: flex-start; margin-top: 10px;">
-                    <i class="fa-brands fa-whatsapp"></i> Falar com Oscar Lima no WhatsApp
+                <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
+                <button type="submit" id="form-submit-btn" class="btn btn-primary" style="align-self: flex-start; margin-top: 10px;">
+                    <i class="fa-solid fa-paper-plane"></i> Enviar Mensagem
                 </button>
             </form>
         </div>

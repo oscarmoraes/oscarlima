@@ -201,27 +201,87 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 9. Contact Form Submitting (Safe Client-Side Version via WhatsApp)
+    // 9. Contact Form Submitting (Email via FormSubmit AJAX)
     const contactForm = document.getElementById('contact-form');
     if (contactForm) {
-        contactForm.addEventListener('submit', (e) => {
+        const submitBtn = document.getElementById('form-submit-btn');
+        const statusEl = document.getElementById('form-status');
+        const defaultBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+
+        const setStatus = (type, html) => {
+            if (!statusEl) return;
+            statusEl.className = `form-status form-status--${type}`;
+            statusEl.innerHTML = html;
+        };
+
+        contactForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const nameEl = document.getElementById('form-name');
-            const emailEl = document.getElementById('form-email');
-            const serviceEl = document.getElementById('form-service');
-            const messageEl = document.getElementById('form-message');
 
-            const name = nameEl ? nameEl.value : '';
-            const email = emailEl ? emailEl.value : '';
-            const service = serviceEl ? serviceEl.value : '';
-            const message = messageEl ? messageEl.value : '';
+            const honey = document.getElementById('form-honey')?.value.trim() || '';
+            if (honey) {
+                contactForm.reset();
+                return;
+            }
 
-            // Form message for WhatsApp
-            const text = `Olá Oscar! Meu nome é ${name} (${email}). Estou interessado em: ${service}. Mensagem: ${message}`;
-            const waUrl = `https://wa.me/5521991061796?text=${encodeURIComponent(text)}`;
-            
-            // Redirect to WhatsApp
-            window.open(waUrl, '_blank');
+            const name = document.getElementById('form-name')?.value.trim() || '';
+            const email = document.getElementById('form-email')?.value.trim() || '';
+            const service = document.getElementById('form-service')?.value.trim() || '';
+            const message = document.getElementById('form-message')?.value.trim() || '';
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando...';
+            }
+            if (statusEl) {
+                statusEl.className = 'form-status';
+                statusEl.textContent = '';
+            }
+
+            try {
+                const response = await fetch('https://formsubmit.co/ajax/oscarmoraes0@gmail.com', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name,
+                        email,
+                        _replyto: email,
+                        service,
+                        message,
+                        _subject: `Novo contato pelo site: ${service} - ${name}`,
+                        _template: 'table',
+                        _captcha: 'false'
+                    })
+                });
+
+                const data = await response.json().catch(() => ({}));
+                const isSuccess = response.ok && (data.success === true || data.success === 'true');
+
+                if (isSuccess) {
+                    setStatus(
+                        'success',
+                        '<i class="fa-solid fa-circle-check"></i> Mensagem enviada com sucesso! Em breve entrarei em contato pelo seu e-mail.'
+                    );
+                    contactForm.reset();
+                } else {
+                    const msg = typeof data.message === 'string' && data.message.toLowerCase().includes('activation')
+                        ? 'Formulário aguardando ativação no Gmail de destino. Se preferir, fale direto pelo <a href="https://wa.me/5521991061796" target="_blank" rel="noopener">WhatsApp</a>.'
+                        : 'Não foi possível enviar sua mensagem agora. Tente novamente ou fale pelo <a href="https://wa.me/5521991061796" target="_blank" rel="noopener">WhatsApp</a>.';
+                    setStatus('error', `<i class="fa-solid fa-circle-exclamation"></i> ${msg}`);
+                }
+            } catch {
+                setStatus(
+                    'error',
+                    '<i class="fa-solid fa-circle-exclamation"></i> Erro de conexão ao enviar. Você pode falar diretamente pelo <a href="https://wa.me/5521991061796" target="_blank" rel="noopener">WhatsApp</a>.'
+                );
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = defaultBtnHtml;
+                }
+            }
         });
     }
 });
